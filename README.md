@@ -4,9 +4,9 @@ Sort your saved Google Maps places into fixed lists, starting from a Google Take
 
 `Coffee` `Restaurants` `Bars` `Shopping` `Entertainment` `Tourism` `Nature` `Practical`
 
-**Status: early work.** Collecting, looking up and sorting your places works, and gives you a file with suggestions. Changing your lists in Google Maps is still to come.
+**Status: works, but still rough.** It has been used on one real account with about 1,900 places. Renaming and merging lists, and a simpler setup, are still to come.
 
-Changing lists automatically goes against Google's terms and could affect your account. Use it at your own risk. This project is not affiliated with Google.
+Changing lists automatically (steps 7 to 9) goes against Google's terms and could affect your account. Use it at your own risk. This project is not affiliated with Google.
 
 See the [plan](docs/plan.md) for what is coming.
 
@@ -47,6 +47,41 @@ In `data/review.csv`, `action` says what will happen:
 | `leave` | Not touched |
 
 Not happy with how Google's categories are divided? Change `config/categories.json` and sort again with `npm run sort -- --force`. That replaces `review.csv` and keeps the previous one as `review.old.csv`.
+
+## Change your lists in Google Maps
+
+These steps use your normal Google Chrome, with a separate, empty profile. Google Maps has to be in English. Tested on Windows with WSL only.
+
+Without `--yes`, `apply` and `cleanup` only show what they would do.
+
+7. **Log in:** `npm run login` opens the Chrome window. Log in to Google there yourself; the tool never sees your password. Leave the window open. While it is open, other programs on your computer could control it too, so use it only for this.
+8. **Add:** start small and look at the result on your map before doing more.
+
+   ```
+   npm run dry-run                          # checks review.csv and writes data/dry-run.csv
+   npm run apply -- --sample --yes          # about 10 different places
+   npm run apply -- --city PARIS --yes      # one city
+   npm run apply -- --all --create --yes    # everything
+   ```
+
+   `--create` makes lists that do not exist yet. Lists you share with other people are skipped, unless you add `--shared`.
+9. **Clean up:** takes closed places out of all your lists, and other places out of city lists they do not belong in. A place only leaves a list once it is in the right one.
+
+   ```
+   npm run cleanup -- --list PARIS --yes    # one city
+   npm run cleanup -- --all --yes           # everything
+   npm run cleanup -- --undo --yes          # puts back what was removed
+   ```
+
+   Undo cannot bring back places that no longer exist on Google Maps, and does not restore notes.
+
+Expect 6 to 16 seconds per place, so hours for a big collection. Keep the computer plugged in and the lid open; the tool stops it from going to sleep. You can stop with Ctrl+C and run the same command again to continue. Every change is logged in `data/`.
+
+Good to know:
+- Give your category lists an icon and your city lists none. The map then shows what each place is.
+- Lists can hold more than 500 places.
+- "Starred places" is not in the "Saved" export, so those places are not included yet.
+- Some places have no Save button (holiday homes) or cannot be deleted from a list. Those are reported and left as they are.
 
 ## Your data stays private
 

@@ -9,7 +9,21 @@ export function targets(rows, conf, split = {}) {
     const want = [r.city, category, r.tier && tierList(r.tier)].filter(Boolean);
     // A replaced listing is new to Google, so it is in no list yet.
     const has = r.action === 'replace' ? [] : r.current_lists.split('; ');
-    return { id: r.id, title: r.title, url: r.url, lists: want, add: want.filter((l) => !has.includes(l)) };
+    return { id: r.id, title: r.title, url: r.url, from: r.current_lists.split('; '), lists: want, add: want.filter((l) => !has.includes(l)) };
+  });
+}
+
+// What to take out of Google Maps: closed places from every list, other places from city lists they
+// do not belong in. need: lists the place must be in first, so nothing gets lost on the way.
+export function removals(rows, conf) {
+  const real = (l) => conf[l]?.is ?? l;
+  return rows.flatMap((r) => {
+    const from = r.current_lists.split('; ').filter(Boolean);
+    const base = { id: r.id, title: r.title, url: r.url, from };
+    if (r.action === 'remove') return [{ ...base, everywhere: true, remove: from, need: [] }];
+    if (r.action !== 'keep') return [];
+    const remove = from.filter((l) => conf[l]?.type === 'city' && real(l) !== r.city);
+    return remove.length ? [{ ...base, everywhere: false, remove, need: [r.city, r.category].filter(Boolean) }] : [];
   });
 }
 

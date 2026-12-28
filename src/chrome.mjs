@@ -48,3 +48,21 @@ export async function openChrome(url = 'https://www.google.com/maps?hl=en') {
 export async function isLoggedIn(ctx) {
   return (await ctx.cookies('https://www.google.com')).some((c) => c.name === 'SID');
 }
+
+// Keeps the computer (and screen) awake until this script ends. Changes no settings.
+export function keepAwake() {
+  let child;
+  if (wsl || process.platform === 'win32') {
+    const script = `$t = Add-Type -PassThru -Name Power -Namespace Awake -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
+      if ($t::SetThreadExecutionState([uint32]2147483651) -eq 0) { 'failed' } else { 'awake' }
+      [void][Console]::In.ReadLine()`; // ends when this script ends and its input closes
+    child = spawn(wsl ? '/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe' : 'powershell.exe',
+      ['-NoProfile', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { stdio: ['pipe', 'pipe', 'ignore'] });
+  } else if (process.platform === 'darwin') {
+    child = spawn('caffeinate', ['-di', '-w', String(process.pid)], { stdio: ['pipe', 'pipe', 'ignore'] });
+  }
+  child?.on('error', () => console.log('Could not keep the computer awake. Turn off sleep mode yourself.'));
+  return child;
+}
+
+export const connectionLost = (page, e) => page.isClosed() || /has been closed|ECONNREFUSED|Target closed/.test(e.message);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { problems, targets } from '../src/targets.mjs';
+import { problems, removals, targets } from '../src/targets.mjs';
 
 const conf = { ROME: { type: 'city' }, PARIS: { type: 'city' }, 'Paris(1)': { type: 'city', is: 'PARIS' }, 'Top places': { type: 'tier', tier: 'S' } };
 const folders = ['Coffee', 'Restaurants', 'Saved coordinates'];
@@ -27,4 +27,13 @@ test('typing mistakes in the review file are found', () => {
   assert.equal(n({}), 0);
   assert.equal(n({ category: 'Saved coordinates', city: '' }), 0);
   for (const o of [{ action: 'kep' }, { category: 'Cofee' }, { city: 'Rom' }, { city: '' }, { city: 'Paris(1)' }, { tier: 'B' }]) assert.equal(n(o), 1, JSON.stringify(o));
+});
+test('takes closed places out everywhere and others only out of wrong cities', () => {
+  const out = (o) => { const [r] = removals([row(o)], conf); return r && [r.everywhere, r.remove, r.need]; };
+  assert.deepEqual(out({ action: 'remove', current_lists: 'ROME; Top places' }), [true, ['ROME', 'Top places'], []]);
+  assert.deepEqual(out({ current_lists: 'PARIS; Top places; My notes' }), [false, ['PARIS'], ['ROME', 'Coffee']]);
+  assert.deepEqual(out({ current_lists: 'PARIS', city: '', category: 'Saved coordinates' }), [false, ['PARIS'], ['Saved coordinates']]);
+  assert.equal(out({ current_lists: 'ROME; Top places' }), undefined);
+  assert.equal(out({ city: 'PARIS', current_lists: 'Paris(1)' }), undefined);
+  assert.equal(out({ action: 'leave', current_lists: 'PARIS' }), undefined);
 });

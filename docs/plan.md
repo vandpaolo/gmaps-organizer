@@ -37,7 +37,8 @@ Takeout export -> merge -> scrape -> sort -> review by you -> apply to Google Ma
 | Scrape | Category, address, coordinates, open or closed | No | Works |
 | Sort | Suggests category and city, finds moved listings, flags doubtful places | No | Works |
 | Review | You correct the suggestions in a spreadsheet | No | First version |
-| Apply | Playwright adds and removes places in lists | Yes | To build |
+| Apply | Playwright adds places to lists | Yes | Works |
+| Cleanup | Playwright takes places out of wrong lists, with undo | Yes | Works |
 | Verify | Compares a new export with the reviewed file | No | To build |
 
 ## Safety rules
@@ -82,8 +83,13 @@ Dry run, then 10 places, then one city, then everything.
 ### M6. Apply: cleanup
 Remove places from wrong lists, merge double lists, handle closed places. Includes undo.
 **Done when:** a new export matches the reviewed file.
+**Still to do:** renaming lists to one style, merging double lists, and places that are only in "Starred places".
 
-### M7. Usable by others
+### M7. Inbox
+Save new places to one list, Inbox. The tool reads it straight from Google Maps, finds the category and city, makes a city list if needed (from 3 places, otherwise a country list), and empties the inbox.
+**Done when:** a new place ends up in the right lists without an export.
+
+### M8. Usable by others
 Guided setup, support for Windows, Mac and Linux, city centres looked up automatically, and Google Maps in other languages.
 **Done when:** a second person completes it with only the README.
 
@@ -101,8 +107,11 @@ Guided setup, support for Windows, Mac and Linux, city centres looked up automat
 - Closed places are removed, not archived.
 - A single place outside every list stays with its city if it is a day trip (up to 100 km). Otherwise it goes in a region or country list.
 
+- A list can hold more than 500 places, so big categories are not split.
+- The category icon wins on the map, also for places in a tier list. Categories are added after the city.
+- Lists shared with other people are only changed when asked for.
+
 ## Open questions
 
-1. Does the category icon always win when a place is also in lists without an icon, or does the order of adding matter? Test with the first 10 places in M5.
-2. Is the maximum really 500 places per list? This is reported, but not confirmed by Google. If so, big lists such as Restaurants need splitting. Test at the start of M5.
-3. Is a spreadsheet good enough for reviewing, or is a small local web page better? Decide at the start of M4.
+1. Is a spreadsheet good enough for reviewing, or is a small local web page better? Decide at the start of M4.
+2. Which list names: English or local?

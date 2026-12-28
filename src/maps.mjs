@@ -93,8 +93,9 @@ export async function closeSaveMenu(page) {
 }
 
 // Takeout replaces some characters in list names by "_". Of two lists with the same name, use the biggest.
+const listPattern = (name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/_/g, '.')}$`);
 export function findList(menu, name) {
-  const re = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/_/g, '.')}$`);
+  const re = listPattern(name);
   let best = -1;
   menu.forEach((m, i) => { if (re.test(m.name) && (best < 0 || m.count > menu[best].count)) best = i; });
   return best;
@@ -117,4 +118,103 @@ export async function addToList(page, name) {
   const ok = after.filter((m) => m.name === menu[i].name && m.checked).length > menu.filter((m) => m.name === menu[i].name && m.checked).length;
   if (!ok) throw new Error(`not saved in ${name} (full list, or Google refused)`);
   return 'added';
+}
+
+// Takes the open place out of a list. Only ever clicks a list that is ticked, and checks the result.
+export async function removeFromList(page, name) {
+  const menu = await openSaveMenu(page);
+  const hits = menu.flatMap((m, i) => (m.checked && listPattern(name).test(m.name) ? [i] : []));
+  if (!hits.length) return 'not there';
+  if (hits.length > 1) throw new Error(`in two lists named ${name}`);
+  const item = page.locator(`${MENU} [role="menuitemradio"]`).nth(hits[0]);
+  if (await item.getAttribute('aria-checked') !== 'true' || !(await item.innerText()).includes(menu[hits[0]].name)) throw new Error('the menu changed while reading it');
+  await item.click();
+  await page.waitForTimeout(1500);
+  if (await page.locator('[role="dialog"][aria-modal="true"]').isVisible()) {
+    await page.keyboard.press('Escape');
+    throw new Error(`Google asks a question before removing from ${name}`);
+  }
+  if (await page.locator(MENU).isVisible()) await closeSaveMenu(page);
+  const after = await openSaveMenu(page);
+  if (after.some((m) => m.checked && m.name === menu[hits[0]].name)) throw new Error(`not removed from ${name}`);
+  // Nothing else may have changed.
+  const ticked = (m) => m.filter((x) => x.checked).map((x) => x.name).sort().join('|');
+  if (ticked(after) !== ticked(menu.filter((_, i) => i !== hits[0]))) throw new Error('other lists changed too');
+  return 'removed';
+}
+
+// Makes a new private list without an icon. Google also puts the open place in it.
+export async function createList(page, name) {
+  const menu = await openSaveMenu(page);
+  if (findList(menu, name) >= 0) return 'already there';
+  await page.locator(MENU).getByText('New list', { exact: true }).click();
+  const dialog = page.locator('[role="dialog"][aria-label="New list"]');
+  await dialog.locator('input[type="text"]').fill(name);
+  await dialog.locator('button[aria-label="Create"]').click();
+  await dialog.waitFor({ state: 'hidden', timeout: 10000 });
+  await page.waitForTimeout(1500);
+  if (await page.locator(MENU).isVisible()) await closeSaveMenu(page);
+  if (findList(await openSaveMenu(page), name) < 0) throw new Error(`list ${name} was not created`);
+  return 'created';
+}
+
+export const isClosed = (page) => page.locator('div[role="main"]').getByText('Permanently closed').first().isVisible();
+export const hasName = (page) => page.locator(TITLE, { hasText: /\S/ }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+
+const DELETE = 'button[aria-label="Delete"]';
+
+// Opens one of your own lists and scrolls until every place is loaded.
+export async function openList(page, name) {
+  await page.goto('https://www.google.com/maps/@50,4,5z/data=!4m2!10m1!1e1?hl=en', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  if (page.url().includes('/sorry/')) throw new BlockedError('blocked by Google');
+  await page.getByText(name, { exact: true }).first().click({ timeout: 15000 });
+  await loadRows(page);
+}
+export async function loadRows(page) {
+  const rows = page.locator(DELETE);
+  await rows.first().waitFor({ state: 'attached', timeout: 15000 });
+  for (let n = 0, same = 0; same < 5;) {
+    const now = await rows.count();
+    same = now === n ? same + 1 : 0;
+    n = now;
+    await rows.last().evaluate((e) => e.scrollIntoView());
+    await page.waitForTimeout(700);
+  }
+}
+
+// The places in the open list: { title, info, note }. info is the rating, category and so on.
+export async function readList(page) {
+  return page.locator(DELETE).evaluateAll((all) => all.map((d) => {
+    let row = d;
+    while (row.parentElement && row.parentElement.querySelectorAll('button[aria-label="Delete"]').length === 1) row = row.parentElement;
+    const title = row.querySelector('.fontHeadlineSmall');
+    return { title: title?.innerText.trim() ?? '', info: title?.nextElementSibling?.innerText.replace(/\s+/g, ' ').trim() ?? '', note: row.querySelector('textarea')?.value ?? '' };
+  }));
+}
+
+// Deletes a vanished place from the open list. Refuses if the row looks like a normal place.
+export async function deleteVanished(page, title) {
+  const rows = await readList(page);
+  const hits = rows.flatMap((r, i) => (r.title === title ? [i] : []));
+  if (!hits.length) return 'not there';
+  if (hits.length > 1) throw new Error(`${title} is in the list twice`);
+  // Google only fills in the details of a row when you scroll to it.
+  const button = page.locator(DELETE).nth(hits[0]);
+  await button.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  let row;
+  for (let i = 0; i < 16 && !row?.info; i++) {
+    await page.waitForTimeout(500);
+    row = (await readList(page))[hits[0]];
+  }
+  if (row?.title !== title) throw new Error('the list changed while reading it');
+  if (!['', 'Place no longer exists'].includes(row.info)) throw new Error(`${title} still exists: ${row.info}`);
+  if (row.note) throw new Error(`${title} has a note`);
+  await button.evaluate((e) => e.click());
+  let after;
+  for (let i = 0; i < 20 && (i === 0 || after.length === rows.length); i++) {
+    await page.waitForTimeout(500);
+    after = (await readList(page)).map((r) => r.title);
+  }
+  if (after.includes(title) || after.length !== rows.length - 1) throw new Error(`${title} was not deleted as expected`);
+  return 'removed';
 }

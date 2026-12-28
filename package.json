@@ -13,6 +13,7 @@
     "login": "node src/6-login.mjs",
     "dry-run": "node src/7-dry-run.mjs",
     "apply": "node src/8-apply.mjs",
+    "cleanup": "node src/9-cleanup.mjs",
     "test": "node --test"
   },
   "dependencies": {
