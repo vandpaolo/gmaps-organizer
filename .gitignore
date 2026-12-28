@@ -1,0 +1,15 @@
+node_modules/
+
+# Personal data: never commit
+Takeout/
+backup/
+data/
+browser-profile/
+.env*
+*.csv
+*.jsonl
+*.zip
+*Zone.Identifier
+
+# Invented examples for tests are fine
+!test/fixtures/**/*.csv
