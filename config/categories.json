@@ -1,0 +1,20 @@
+{
+  "_comment": "Google category -> folder. First matching rule wins (case-insensitive regex on the Google category). Edit freely.",
+  "folders": ["Coffee", "Restaurants", "Bars", "Shopping", "Entertainment", "Tourism", "Nature", "Practical"],
+  "rules": [
+    ["Shopping", "discount store|building materials|stationery|garden center|tree farm|plant supplier|game store|kiosk|handicraft|chocolate artisan|grocery delivery"],
+    ["Practical", "passport|transportation service|business (park|center)|internet cafe|convention center|academic|foundation|makerspace|broker|ownership|housing"],
+    ["Coffee", "pastry shop|bubble tea|cookie|teahouse"],
+    ["Restaurants", "salad|frituur"],
+    ["Practical", "caterer|catering|supplier|wholesaler|manufacturer|real estate|consultant|corporate|company|agency|association|organi[sz]ation"],
+    ["Shopping", "coffee roasters|coffee store|tea store|(chocolate|pastry|cheese|wine|liquor|beer|candy|confectionery|sweets) (store|shop)$|chocolatier|butcher|fishmonger|deli\\b|delicatessen|grocer|supermarket|greengrocer|produce|market$|flea market|department store|shopping mall|convenience"],
+    ["Coffee", "coffee|café|cafe\\b|cafeteria|baker|bakery|breakfast|brunch|tea house|tea room|patisserie|pastry|ice cream|gelat|dessert|donut|bagel|creperie|crêperie|juice|bubble tea|cake|chocolate cafe|espresso|waffle|frozen yogurt|creamery"],
+    ["Restaurants", "restaurant|pizz|food court|diner|bistro|brasserie|steak|sushi|sandwich|snack|fast food|takeaway|takeout|take.?out|meal|friterie|chip shop|fries|noodle|ramen|izakaya|kebab|trattoria|osteria|food stand|food$|grill|buffet|gastropub|rotisserie|soup|tapas|taco|burger|creole|fish & chips|eatery"],
+    ["Bars", "\\bbar\\b|\\bpub\\b|night ?club|cocktail|brewery|brewpub|beer (garden|hall)|winery|wine cellar|lounge|discotheque|dance club|distillery|live music bar|jazz club|tavern"],
+    ["Entertainment", "cinema|movie|theat|concert|music venue|live music|arcade|amusement|bowling|karaoke|game|stadium|arena|sport|gym|fitness|swimming|\\bpool|tennis|padel|climbing|skat|ski |golf|event venue|comedy|opera|performing|escape room|casino|cultural center|recreation|dance|yoga|football|soccer|theme park|water park|spa\\b|sauna|bath|hot spring|onsen|diving|surf|cooking class|playground|festival|art center|banquet|^stage$|^lido$"],
+    ["Tourism", "museum|monument|histor|landmark|tourist|castle|palace|church|cathedral|basilica|chapel|temple|shrine|mosque|synagogue|art gallery|gallery|sculpture|fort|ruin|archaeolog|bridge|tower|plaza|square|memorial|abbey|monastery|cemetery|statue|fountain|architect|exhibit|pagoda|place of worship|heritage|building|zoo|aquarium|library|cultur|city|town|village|neighbou?rhood|street|religious destination"],
+    ["Nature", "park$|garden|beach|hik|trail|nature|national|forest|wood|mountain|peak|lake|river|viewpoint|scenic|observation|vista|waterfall|island|cove|bay|cave|canyon|valley|camp|farm|picnic|lookout|marina|swimming lake|reserve"],
+    ["Practical", "hotel|hostel|lodging|inn$|b&b|bed & breakfast|guest house|apartment|villa|holiday|resort|parking|garage|repair|gas station|charging|station|stop$|airport|terminal|ferry|bank|atm|post office|pharmacy|hospital|clinic|doctor|dentist|laund|dry clean|hair|barber|beauty|nail|tattoo|massage|school|universit|college|office|service|rental|rent|storage|car |embassy|government|police|cowork|co-work|studio|tailor|locksmith|print|contractor|gym"],
+    ["Shopping", "store|shop|boutique|supplier|market|outlet|mall|jewel|books|florist|dealer|antique|optician|clothing|furniture"]
+  ]
+}

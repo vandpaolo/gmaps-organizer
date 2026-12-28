@@ -7,6 +7,9 @@
     "check": "node scripts/check-private.mjs",
     "merge": "node src/1-merge.mjs",
     "scrape": "node src/2-scrape.mjs",
+    "lists": "node src/3-lists.mjs",
+    "moved": "node src/4-find-moved.mjs",
+    "sort": "node src/5-sort.mjs",
     "test": "node --test"
   },
   "dependencies": {

@@ -33,7 +33,7 @@ Takeout export -> merge -> scrape -> sort -> review by you -> apply to Google Ma
 |---|---|---|---|
 | Merge | One row per unique place, from all lists | No | Works |
 | Scrape | Category, address, coordinates, open or closed | No | Works |
-| Sort | Suggests category and city, flags doubtful places | No | First version |
+| Sort | Suggests category and city, finds moved listings, flags doubtful places | No | Works |
 | Review | You correct the suggestions in a spreadsheet | No | First version |
 | Apply | Playwright adds and removes places in lists | Yes | To build |
 | Verify | Compares a new export with the reviewed file | No | To build |
