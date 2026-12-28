@@ -4,11 +4,17 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "check": "node scripts/check-private.mjs"
+    "check": "node scripts/check-private.mjs",
+    "merge": "node src/1-merge.mjs",
+    "scrape": "node src/2-scrape.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
     "playwright": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
