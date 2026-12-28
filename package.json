@@ -10,6 +10,9 @@
     "lists": "node src/3-lists.mjs",
     "moved": "node src/4-find-moved.mjs",
     "sort": "node src/5-sort.mjs",
+    "login": "node src/6-login.mjs",
+    "dry-run": "node src/7-dry-run.mjs",
+    "apply": "node src/8-apply.mjs",
     "test": "node --test"
   },
   "dependencies": {

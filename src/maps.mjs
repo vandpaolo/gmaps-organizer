@@ -66,3 +66,55 @@ export async function searchPlace(page, query, near) {
   if (!id) throw new Error('no result');
   return { ...await readPlace(page, { id, url: `https://www.google.com/maps/place/x/data=!4m2!3m1!1s${id}` }), id };
 }
+
+const SAVE = 'div[role="main"] button[data-value^="Save"]';
+const MENU = '[role="menu"][aria-label="Save in your lists"]';
+
+export async function openPlace(page, url) {
+  await page.goto(`${url}?hl=en`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  if (page.url().includes('/sorry/')) throw new BlockedError('blocked by Google');
+  await page.locator(SAVE).first().waitFor({ timeout: 15000 });
+}
+
+// The lists in the Save menu, in order: { name, shared, count, checked }.
+export async function openSaveMenu(page) {
+  if (!await page.locator(MENU).isVisible()) await page.locator(SAVE).first().click();
+  await page.locator(`${MENU} [role="menuitemradio"]`).first().waitFor({ timeout: 10000 });
+  return page.locator(`${MENU} [role="menuitemradio"]`).evaluateAll((all) => all.map((e) => {
+    const lines = e.innerText.split('\n').map((s) => s.replace(/[\ue000-\uf8ff]/g, '').trim()).filter(Boolean);
+    const info = lines.at(-1);
+    return { name: lines.at(-2), shared: info.startsWith('Shared'), count: +(/([\d,.]+) place/.exec(info)?.[1].replace(/\D/g, '') ?? 0), checked: e.getAttribute('aria-checked') === 'true' };
+  }));
+}
+
+export async function closeSaveMenu(page) {
+  if (await page.locator(MENU).isVisible()) await page.keyboard.press('Escape');
+  await page.locator(MENU).waitFor({ state: 'hidden', timeout: 5000 });
+}
+
+// Takeout replaces some characters in list names by "_". Of two lists with the same name, use the biggest.
+export function findList(menu, name) {
+  const re = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/_/g, '.')}$`);
+  let best = -1;
+  menu.forEach((m, i) => { if (re.test(m.name) && (best < 0 || m.count > menu[best].count)) best = i; });
+  return best;
+}
+
+// Puts the open place in a list. Clicking a ticked list would remove the place from it,
+// so this only ever clicks a list that is not ticked, and checks the result.
+export async function addToList(page, name) {
+  const menu = await openSaveMenu(page);
+  const i = findList(menu, name);
+  if (i < 0) return 'no such list';
+  if (menu[i].checked) return 'already there';
+  const item = page.locator(`${MENU} [role="menuitemradio"]`).nth(i);
+  if (await item.getAttribute('aria-checked') !== 'false' || !(await item.innerText()).includes(menu[i].name)) throw new Error('the menu changed while reading it');
+  await item.click();
+  await page.waitForTimeout(1500);
+  if (await page.locator(MENU).isVisible()) await closeSaveMenu(page);
+  const after = await openSaveMenu(page);
+  // Same name and ticked now: lists that contain the place move to the top.
+  const ok = after.filter((m) => m.name === menu[i].name && m.checked).length > menu.filter((m) => m.name === menu[i].name && m.checked).length;
+  if (!ok) throw new Error(`not saved in ${name} (full list, or Google refused)`);
+  return 'added';
+}

@@ -21,6 +21,8 @@ Google Maps has no subfolders. A place is simply in several lists at once.
 | What is it? | Coffee, Restaurants, Bars, Shopping, Entertainment, Tourism, Nature, Practical | Always exactly one. Suggested from Google's own category. |
 | How good is it? | S tier (max about 20), A tier | Optional, only for places you have been. Never set by the tool. |
 
+**Why both lists:** the map shows a place with the icon of its list. City and tier lists have no icon of their own, category lists do. So the map shows at a glance what is a restaurant, a bar or a museum. If a category has to be split because it is too big, all parts get the same icon.
+
 Dropped pins and bare addresses go in one extra list, Saved coordinates, without a city. Permanently closed places are removed. If a listing vanished from Google Maps, the tool looks for its current one and otherwise removes it.
 
 ## How it works
@@ -101,5 +103,6 @@ Guided setup, support for Windows, Mac and Linux, city centres looked up automat
 
 ## Open questions
 
-1. Is the maximum really 500 places per list? This is reported, but not confirmed by Google. If so, big lists such as Restaurants need splitting. Test at the start of M5.
-2. Is a spreadsheet good enough for reviewing, or is a small local web page better? Decide at the start of M4.
+1. Does the category icon always win when a place is also in lists without an icon, or does the order of adding matter? Test with the first 10 places in M5.
+2. Is the maximum really 500 places per list? This is reported, but not confirmed by Google. If so, big lists such as Restaurants need splitting. Test at the start of M5.
+3. Is a spreadsheet good enough for reviewing, or is a small local web page better? Decide at the start of M4.
