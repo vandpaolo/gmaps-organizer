@@ -52,3 +52,17 @@ export async function readPlace(page, { id, url }, { emptyWait = 8000 } = {}) {
     };
   }, [id, TITLE, ADDRESS]);
 }
+
+// First search result for a name, near a point if given.
+export async function searchPlace(page, query, near) {
+  const at = near ? `/@${near.lat},${near.lng},12z` : '';
+  await page.goto(`https://www.google.com/maps/search/${encodeURIComponent(query)}${at}?hl=en`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  if (page.url().includes('/sorry/')) throw new BlockedError('blocked by Google');
+  // Either a list of results, or straight to the only match.
+  await page.waitForFunction(() => document.querySelector('a.hfpxzc') || /\/maps\/place\/[^/]/.test(location.href), null, { timeout: 12000 });
+  const first = page.locator('a.hfpxzc').first();
+  const url = (await first.count()) ? await first.getAttribute('href') : page.url();
+  const id = /!1s(0x[0-9a-f]+:0x[0-9a-f]+)/.exec(url)?.[1];
+  if (!id) throw new Error('no result');
+  return { ...await readPlace(page, { id, url: `https://www.google.com/maps/place/x/data=!4m2!3m1!1s${id}` }), id };
+}

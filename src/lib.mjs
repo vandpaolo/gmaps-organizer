@@ -50,3 +50,12 @@ export function readScraped(file) {
 export function closeLastLine(file) {
   if (fs.existsSync(file) && !/(^|\n)$/.test(fs.readFileSync(file, 'utf8'))) fs.appendFileSync(file, '\n');
 }
+
+export function readJson(file, fallback) {
+  if (!fs.existsSync(file)) {
+    if (fallback !== undefined) return fallback;
+    console.error(`${file} is missing. Do the earlier steps first, see README.md.`);
+    process.exit(1);
+  }
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
